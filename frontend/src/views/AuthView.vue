@@ -29,11 +29,11 @@ async function handleLogin() {
   loading.value = true
   try {
     await auth.login(loginForm.value.identity, loginForm.value.password)
-    app?.proxy?.$buefy?.toast.open({ message: 'Login berhasil!', type: 'is-success' })
+    app?.proxy?.$buefy?.toast.open({ message: 'Signed in successfully!', type: 'is-success' })
     redirectAfterAuth()
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Email atau password salah'),
+      message: extractErrorMessage(err, 'Invalid email or password'),
       type: 'is-danger',
     })
   } finally {
@@ -44,7 +44,7 @@ async function handleLogin() {
 async function handleRegister() {
   if (registerForm.value.password !== registerForm.value.passwordConfirm) {
     app?.proxy?.$buefy?.toast.open({
-      message: 'Konfirmasi password tidak cocok',
+      message: 'Password confirmation does not match',
       type: 'is-warning',
     })
     return
@@ -53,11 +53,11 @@ async function handleRegister() {
   loading.value = true
   try {
     await auth.register(registerForm.value)
-    app?.proxy?.$buefy?.toast.open({ message: 'Akun berhasil dibuat!', type: 'is-success' })
+    app?.proxy?.$buefy?.toast.open({ message: 'Account created!', type: 'is-success' })
     redirectAfterAuth()
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal mendaftar'),
+      message: extractErrorMessage(err, 'Failed to register'),
       type: 'is-danger',
     })
   } finally {
@@ -70,12 +70,12 @@ async function handleRegister() {
   <div class="columns is-centered mt-5">
     <div class="column is-5-desktop is-7-tablet">
       <div class="box p-5">
-        <h1 class="title is-4 has-text-centered">Akun Host Kuis</h1>
+        <h1 class="title is-4 has-text-centered">Host Account</h1>
 
         <b-tabs v-model="activeTab" expanded type="is-boxed">
-          <b-tab-item label="Masuk">
+          <b-tab-item label="Sign In">
             <form @submit.prevent="handleLogin">
-              <b-field label="Email atau Username">
+              <b-field label="Email or Username">
                 <b-input
                   v-model="loginForm.identity"
                   type="text"
@@ -98,15 +98,15 @@ async function handleRegister() {
                 :loading="loading"
                 class="mt-4"
               >
-                Masuk
+                Sign In
               </b-button>
             </form>
           </b-tab-item>
 
-          <b-tab-item label="Daftar">
+          <b-tab-item label="Register">
             <form @submit.prevent="handleRegister">
-              <b-field label="Nama Lengkap">
-                <b-input v-model="registerForm.name" placeholder="Nama Host" required />
+              <b-field label="Full Name">
+                <b-input v-model="registerForm.name" placeholder="Host Name" required />
               </b-field>
               <b-field label="Email">
                 <b-input
@@ -125,7 +125,7 @@ async function handleRegister() {
                   required
                 />
               </b-field>
-              <b-field label="Konfirmasi Password">
+              <b-field label="Confirm Password">
                 <b-input
                   v-model="registerForm.passwordConfirm"
                   type="password"
@@ -141,7 +141,7 @@ async function handleRegister() {
                 :loading="loading"
                 class="mt-4"
               >
-                Daftar & Masuk
+                Register &amp; Sign In
               </b-button>
             </form>
           </b-tab-item>

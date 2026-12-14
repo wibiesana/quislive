@@ -11,7 +11,7 @@ const app = getCurrentInstance()
 async function handleLogout() {
   await auth.logout()
   app?.proxy?.$buefy?.toast.open({
-    message: 'Berhasil keluar',
+    message: 'Signed out successfully',
     type: 'is-info',
   })
   router.push('/')
@@ -30,14 +30,14 @@ async function handleLogout() {
 
       <template #start>
         <b-navbar-item tag="router-link" :to="{ name: 'home' }">
-          Gabung Kuis
+          Join Quiz
         </b-navbar-item>
         <b-navbar-item
           v-if="auth.isAuthenticated"
           tag="router-link"
           :to="{ name: 'host-dashboard' }"
         >
-          Dashboard Host
+          Host Dashboard
         </b-navbar-item>
       </template>
 
@@ -57,7 +57,7 @@ async function handleLogout() {
                 icon-left="logout"
                 @click="handleLogout"
               >
-                Keluar
+                Sign Out
               </b-button>
             </template>
             <template v-else>
@@ -69,7 +69,7 @@ async function handleLogout() {
                 icon-left="login"
                 class="has-text-weight-semibold"
               >
-                Masuk sebagai Host
+                Host Login
               </b-button>
             </template>
           </div>

@@ -326,12 +326,12 @@ async function uploadImage() {
     emit('uploaded', finalUrl)
     isOpen.value = false
     app?.proxy?.$buefy?.toast.open({
-      message: `Gambar berhasil diupload (${formatKB(compressedBytes.value)})`,
+      message: `Image uploaded (${formatKB(compressedBytes.value)})`,
       type: 'is-success',
     })
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal mengupload gambar'),
+      message: extractErrorMessage(err, 'Failed to upload image'),
       type: 'is-danger',
     })
   } finally {
@@ -344,21 +344,21 @@ async function uploadImage() {
   <b-modal v-model="isOpen" has-modal-card trap-focus>
     <div class="modal-card" style="width: 700px; max-width: 96vw">
       <header class="modal-card-head">
-        <p class="modal-card-title">Upload, Crop & Compress Gambar</p>
+        <p class="modal-card-title">Upload, Crop &amp; Compress Image</p>
         <button type="button" class="delete" @click="isOpen = false" />
       </header>
 
       <section class="modal-card-body">
-        <b-field label="Pilih Gambar">
+        <b-field label="Select Image">
           <div class="file has-name is-fullwidth is-primary">
             <label class="file-label">
               <input class="file-input" type="file" accept="image/*" @change="onFileChange" />
               <span class="file-cta">
                 <b-icon icon="upload" size="is-small" class="mr-1" />
-                <span class="file-label">Pilih File...</span>
+                <span class="file-label">Choose File...</span>
               </span>
               <span class="file-name">
-                {{ rawFile?.name || 'Belum ada file dipilih' }}
+                {{ rawFile?.name || 'No file selected' }}
               </span>
             </label>
           </div>
@@ -367,36 +367,36 @@ async function uploadImage() {
         <div v-if="loadedImg" class="mt-3">
           <div class="columns is-mobile is-multiline">
             <div class="column is-4">
-              <b-field label="Rasio Crop">
+              <b-field label="Aspect Ratio">
                 <b-select v-model="aspectRatio" size="is-small" expanded>
-                  <option value="free">Bebas</option>
-                  <option value="16:9">16:9 (Layar Lebar)</option>
-                  <option value="4:3">4:3 (Standar)</option>
-                  <option value="1:1">1:1 (Persegi)</option>
+                  <option value="free">Free</option>
+                  <option value="16:9">16:9 (Widescreen)</option>
+                  <option value="4:3">4:3 (Standard)</option>
+                  <option value="1:1">1:1 (Square)</option>
                 </b-select>
               </b-field>
             </div>
             <div class="column is-4">
-              <b-field label="Lebar Maksimal">
+              <b-field label="Max Width">
                 <b-select v-model.number="maxWidth" size="is-small" expanded>
-                  <option :value="800">800 px (Ringan)</option>
-                  <option :value="1200">1200 px (Seimbang)</option>
-                  <option :value="1600">1600 px (Tajam)</option>
-                  <option :value="0">Ukuran Asli</option>
+                  <option :value="800">800 px (Light)</option>
+                  <option :value="1200">1200 px (Balanced)</option>
+                  <option :value="1600">1600 px (Sharp)</option>
+                  <option :value="0">Original Size</option>
                 </b-select>
               </b-field>
             </div>
             <div class="column is-4">
-              <b-field label="Format Output">
+              <b-field label="Output Format">
                 <b-select v-model="format" size="is-small" expanded>
-                  <option value="image/webp">WebP (Lebih Kecil)</option>
+                  <option value="image/webp">WebP (Smaller)</option>
                   <option value="image/jpeg">JPEG</option>
                 </b-select>
               </b-field>
             </div>
           </div>
 
-          <b-field :label="`Kualitas Kompresi: ${Math.round(quality * 100)}%`">
+          <b-field :label="`Compression Quality: ${Math.round(quality * 100)}%`">
             <b-slider
               v-model="quality"
               :min="0.3"
@@ -409,7 +409,7 @@ async function uploadImage() {
           <div class="level is-mobile mb-2">
             <div class="level-left">
               <p class="is-size-7 has-text-grey">
-                Geser kotak untuk memindahkan, atau seret 8 titik sudut/sisi untuk memotong:
+                Drag the box to move, or drag the 8 handles to crop:
               </p>
             </div>
             <div class="level-right">
@@ -452,19 +452,19 @@ async function uploadImage() {
             <div class="level-left">
               <span class="is-size-7">
                 Crop: <strong>{{ crop.w }}&times;{{ crop.h }} px</strong> &bull;
-                Asli: <strong>{{ formatKB(originalBytes) }}</strong> &rarr; Hasil:
+                Original: <strong>{{ formatKB(originalBytes) }}</strong> &rarr; Output:
                 <strong class="has-text-success">{{ formatKB(compressedBytes) }}</strong>
               </span>
             </div>
             <div class="level-right">
-              <span class="tag is-success is-light">Hemat {{ savingsPercent }}%</span>
+              <span class="tag is-success is-light">Saved {{ savingsPercent }}%</span>
             </div>
           </div>
         </div>
       </section>
 
       <footer class="modal-card-foot is-justify-content-flex-end">
-        <b-button @click="isOpen = false">Batal</b-button>
+        <b-button @click="isOpen = false">Cancel</b-button>
         <b-button
           type="is-primary"
           icon-left="cloud-upload"
@@ -472,7 +472,7 @@ async function uploadImage() {
           :loading="uploading"
           @click="uploadImage"
         >
-          Upload & Sisipkan
+          Upload &amp; Insert
         </b-button>
       </footer>
     </div>

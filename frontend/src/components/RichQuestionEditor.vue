@@ -4,7 +4,7 @@ import ImageCropUploadModal from '@/components/ImageCropUploadModal.vue'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
-  placeholder: { type: String, default: 'Tulis pertanyaan di sini...' },
+  placeholder: { type: String, default: 'Write your question here...' },
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -76,7 +76,7 @@ function insertUploadedImage(url) {
   document.execCommand(
     'insertHTML',
     false,
-    `<p><img src="${url}" alt="Gambar soal" style="max-width:100%;border-radius:8px;" /></p>`
+    `<p><img src="${url}" alt="Question image" style="max-width:100%;border-radius:8px;" /></p>`
   )
   onInput()
 }
@@ -158,49 +158,49 @@ function resetImageSize() {
 <template>
   <div ref="wrapperRef" class="wysiwyg-wrapper">
     <div class="wysiwyg-toolbar buttons are-small mb-1">
-      <b-button type="is-light" icon-left="format-bold" title="Tebal" @click="exec('bold')" />
-      <b-button type="is-light" icon-left="format-italic" title="Miring" @click="exec('italic')" />
+      <b-button type="is-light" icon-left="format-bold" title="Bold" @click="exec('bold')" />
+      <b-button type="is-light" icon-left="format-italic" title="Italic" @click="exec('italic')" />
       <b-button
         type="is-light"
         icon-left="format-underline"
-        title="Garis Bawah"
+        title="Underline"
         @click="exec('underline')"
       />
       <b-button
         type="is-light"
         icon-left="format-list-bulleted"
-        title="Daftar Poin"
+        title="Bullet List"
         @click="exec('insertUnorderedList')"
       />
       <b-button
         type="is-light"
         icon-left="format-list-numbered"
-        title="Daftar Angka"
+        title="Numbered List"
         @click="exec('insertOrderedList')"
       />
       <b-button
         type="is-light"
         icon-left="format-align-left"
-        title="Rata Kiri"
+        title="Align Left"
         @click="exec('justifyLeft')"
       />
       <b-button
         type="is-light"
         icon-left="format-align-center"
-        title="Rata Tengah"
+        title="Align Center"
         @click="exec('justifyCenter')"
       />
       <b-button
         type="is-light"
         icon-left="format-clear"
-        title="Hapus Format"
+        title="Clear Formatting"
         @click="exec('removeFormat')"
       />
       <b-button
         type="is-primary"
         outlined
         icon-left="image-plus"
-        title="Sisipkan Gambar (Crop & Compress)"
+        title="Insert Image (Crop & Compress)"
         @click="openImageModal"
       />
     </div>
@@ -232,17 +232,17 @@ function resetImageSize() {
       </div>
       <div
         class="resize-handle resize-e"
-        title="Seret untuk ubah lebar"
+        title="Drag to resize width"
         @mousedown="startResize('e', $event)"
       />
       <div
         class="resize-handle resize-s"
-        title="Seret untuk ubah tinggi"
+        title="Drag to resize height"
         @mousedown="startResize('s', $event)"
       />
       <div
         class="resize-handle resize-se"
-        title="Seret untuk ubah lebar & tinggi"
+        title="Drag to resize width & height"
         @mousedown="startResize('se', $event)"
       />
     </div>

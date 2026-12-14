@@ -82,10 +82,10 @@ const optionThemes = [
 function removeParticipant(p) {
   if (!quiz.value || !p?.id) return
   app?.proxy?.$buefy?.dialog.confirm({
-    title: 'Hapus Peserta',
-    message: `Keluarkan &amp; hapus peserta <b>${p.nickname}</b> dari kuis ini?`,
-    confirmText: 'Hapus',
-    cancelText: 'Batal',
+    title: 'Remove Participant',
+    message: `Remove participant <b>${p.nickname}</b> from this quiz?`,
+    confirmText: 'Remove',
+    cancelText: 'Cancel',
     type: 'is-danger',
     onConfirm: async () => {
       try {
@@ -96,12 +96,12 @@ function removeParticipant(p) {
         participants.value = participants.value.filter((item) => item.id !== p.id)
         await fetchAnswerCount()
         app?.proxy?.$buefy?.toast.open({
-          message: `Peserta ${p.nickname} dihapus`,
+          message: `Participant ${p.nickname} removed`,
           type: 'is-info',
         })
       } catch (err) {
         app?.proxy?.$buefy?.toast.open({
-          message: extractErrorMessage(err, 'Gagal menghapus peserta'),
+          message: extractErrorMessage(err, 'Failed to remove participant'),
           type: 'is-danger',
         })
       }
@@ -112,10 +112,10 @@ function removeParticipant(p) {
 function clearAllParticipants() {
   if (!quiz.value || participants.value.length === 0) return
   app?.proxy?.$buefy?.dialog.confirm({
-    title: 'Hapus Peserta Sebelumnya',
-    message: `Hapus semua <b>${participants.value.length} peserta</b> dan riwayat jawabannya dari kuis ini?`,
-    confirmText: 'Ya, Hapus Semua',
-    cancelText: 'Batal',
+    title: 'Clear All Participants',
+    message: `Remove all <b>${participants.value.length} participants</b> and their answer history from this quiz?`,
+    confirmText: 'Yes, Clear All',
+    cancelText: 'Cancel',
     type: 'is-danger',
     onConfirm: async () => {
       try {
@@ -127,12 +127,12 @@ function clearAllParticipants() {
         participants.value = []
         answerCount.value = 0
         app?.proxy?.$buefy?.toast.open({
-          message: 'Semua peserta sebelumnya berhasil dihapus',
+          message: 'All previous participants cleared',
           type: 'is-info',
         })
       } catch (err) {
         app?.proxy?.$buefy?.toast.open({
-          message: extractErrorMessage(err, 'Gagal menghapus peserta'),
+          message: extractErrorMessage(err, 'Failed to clear participants'),
           type: 'is-danger',
         })
       }
@@ -252,7 +252,7 @@ async function sendControl(action) {
     startCountdown()
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal menjalankan kontrol kuis'),
+      message: extractErrorMessage(err, 'Failed to run quiz control'),
       type: 'is-danger',
     })
   } finally {
@@ -262,11 +262,11 @@ async function sendControl(action) {
 
 function confirmRestartQuiz() {
   app?.proxy?.$buefy?.dialog.confirm({
-    title: 'Mulai Baru',
+    title: 'Start Fresh',
     message:
-      'Mulai sesi kuis baru? Semua peserta &amp; skor sebelumnya akan dihapus (0 peserta) dan peserta harus gabung ulang.',
-    confirmText: 'Ya, Mulai Baru',
-    cancelText: 'Batal',
+      'Start a fresh quiz session? All previous participants &amp; scores will be cleared (0 participants) and players will need to rejoin.',
+    confirmText: 'Yes, Start Fresh',
+    cancelText: 'Cancel',
     type: 'is-warning',
     onConfirm: () => sendControl('restart'),
   })
@@ -298,7 +298,7 @@ onMounted(async () => {
     })
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal memuat Live Room'),
+      message: extractErrorMessage(err, 'Failed to load Live Room'),
       type: 'is-danger',
     })
   } finally {
@@ -335,7 +335,7 @@ onUnmounted(() => {
         </div>
         <div class="level-right has-text-centered">
           <div class="box code-spotlight px-6 py-4">
-            <p class="is-size-7 has-text-grey has-text-weight-bold">KODE GABUNG</p>
+            <p class="is-size-7 has-text-grey has-text-weight-bold">JOIN CODE</p>
             <p class="title is-1 has-text-primary mb-2 code-text">{{ quiz.code }}</p>
             <b-button
               size="is-small"
@@ -343,7 +343,7 @@ onUnmounted(() => {
               icon-left="pencil"
               @click="showEditCodeModal = true"
             >
-              Edit Kode
+              Edit Code
             </b-button>
           </div>
         </div>
@@ -356,7 +356,7 @@ onUnmounted(() => {
           :loading="controlling"
           @click="sendControl('open_lobby')"
         >
-          Buka Lobby
+          Open Lobby
         </b-button>
         <b-button
           v-if="quiz.status === 'waiting' || quiz.status === 'draft'"
@@ -366,7 +366,7 @@ onUnmounted(() => {
           :loading="controlling"
           @click="sendControl('start')"
         >
-          Mulai Kuis
+          Start Quiz
         </b-button>
         <b-button
           v-if="quiz.status === 'active' || quiz.status === 'leaderboard'"
@@ -378,10 +378,10 @@ onUnmounted(() => {
         >
           {{
             quiz.status === 'active'
-              ? 'Tampilkan Ranking'
+              ? 'Show Ranking'
               : Number(quiz.current_question_index) + 1 >= totalQuestions
-                ? 'Lihat Hasil Akhir'
-                : 'Soal Berikutnya'
+                ? 'Show Final Results'
+                : 'Next Question'
           }}
         </b-button>
         <b-button
@@ -392,7 +392,7 @@ onUnmounted(() => {
           :loading="controlling"
           @click="sendControl('finish')"
         >
-          Akhiri Kuis
+          End Quiz
         </b-button>
         <b-button
           type="is-light"
@@ -401,10 +401,10 @@ onUnmounted(() => {
           :loading="controlling"
           @click="confirmRestartQuiz"
         >
-          Mulai Baru
+          Start Fresh
         </b-button>
         <b-switch v-model="autoAdvance" type="is-warning" class="ml-3 has-text-white">
-          Otomatis lanjut saat waktu 0
+          Auto-advance at 0s
         </b-switch>
       </div>
     </div>
@@ -421,10 +421,10 @@ onUnmounted(() => {
           <div class="lobby-pulse-icon mb-3">
             <b-icon icon="account-group" size="is-large" type="is-white" />
           </div>
-          <h2 class="title is-3 mt-3 mb-2">Menunggu Peserta Bergabung...</h2>
+          <h2 class="title is-3 mt-3 mb-2">Waiting for Players to Join...</h2>
           <p class="is-size-6 has-text-grey">
-            Masuk dengan kode <strong class="has-text-primary is-size-5">{{ quiz.code }}</strong>.
-            Total bergabung: <strong>{{ sortedParticipants.length }}</strong> peserta.
+            Join with code <strong class="has-text-primary is-size-5">{{ quiz.code }}</strong>.
+            Total joined: <strong>{{ sortedParticipants.length }}</strong> players.
           </p>
 
           <div v-if="sortedParticipants.length > 0" class="lobby-chips mt-5">
@@ -444,21 +444,21 @@ onUnmounted(() => {
           </div>
           <div v-else class="has-text-grey-light is-size-6 mt-5">
             <b-icon icon="dots-horizontal" class="mr-1" />
-            Peserta yang bergabung akan muncul otomatis di layar ini
+            Joined players will appear here automatically
           </div>
         </div>
 
         <div v-else-if="quiz?.status === 'leaderboard'" class="box p-6 has-text-centered">
           <b-icon icon="podium-gold" size="is-large" type="is-warning" />
-          <h2 class="title is-3 mt-2 mb-1">Waktu Habis! Peringkat Sementara</h2>
+          <h2 class="title is-3 mt-2 mb-1">Time's Up! Current Standings</h2>
           <p class="is-size-6 has-text-grey mb-4">
             {{
               Number(quiz.current_question_index) + 1 >= totalQuestions
-                ? 'Menampilkan hasil akhir dalam'
-                : 'Soal berikutnya dimulai dalam'
+                ? 'Showing final results in'
+                : 'Next question starts in'
             }}
             <span class="tag is-primary is-medium ml-1 has-text-weight-bold">
-              {{ rankingCountdown }} detik
+              {{ rankingCountdown }}s
             </span>
           </p>
 
@@ -487,7 +487,7 @@ onUnmounted(() => {
             class="mt-4"
             @click="skipIntermission"
           >
-            Lanjut Sekarang
+            Continue Now
           </b-button>
         </div>
 
@@ -495,18 +495,18 @@ onUnmounted(() => {
           <div class="level is-mobile mb-3">
             <div class="level-left">
               <span class="tag is-dark is-medium">
-                Soal {{ Number(quiz.current_question_index) + 1 }} / {{ totalQuestions }}
+                Question {{ Number(quiz.current_question_index) + 1 }} / {{ totalQuestions }}
               </span>
             </div>
             <div class="level-right">
               <span class="tag is-info is-medium mr-2">
-                Dijawab: {{ answerCount }} / {{ participants.length }}
+                Answered: {{ answerCount }} / {{ participants.length }}
               </span>
               <span
                 class="tag is-medium has-text-weight-bold"
                 :class="remainingSeconds <= 5 ? 'is-danger timer-urgent' : 'is-warning'"
               >
-                {{ remainingSeconds }} dtk
+                {{ remainingSeconds }}s
               </span>
             </div>
           </div>
@@ -539,8 +539,8 @@ onUnmounted(() => {
 
         <div v-else-if="quiz?.status === 'finished'" class="box has-text-centered py-6 px-4">
           <b-icon icon="trophy" size="is-large" type="is-warning" class="trophy-bounce" />
-          <h2 class="title is-3 mt-2 mb-1">Kuis Selesai!</h2>
-          <p class="is-size-6 has-text-grey">Podium Pemenang</p>
+          <h2 class="title is-3 mt-2 mb-1">Quiz Finished!</h2>
+          <p class="is-size-6 has-text-grey">Winners Podium</p>
 
           <div v-if="topThree.length > 0" class="podium-stage mt-5">
             <div v-if="topThree[1]" class="podium-col podium-2">
@@ -570,7 +570,7 @@ onUnmounted(() => {
           <div class="level is-mobile mb-3">
             <div class="level-left">
               <h2 class="title is-5 mb-0">
-                Peserta &amp; Papan Skor ({{ sortedParticipants.length }})
+                Players &amp; Leaderboard ({{ sortedParticipants.length }})
               </h2>
             </div>
             <div class="level-right">
@@ -582,12 +582,12 @@ onUnmounted(() => {
                 :disabled="sortedParticipants.length === 0"
                 @click="clearAllParticipants"
               >
-                Hapus Peserta
+                Clear All
               </b-button>
             </div>
           </div>
           <div v-if="sortedParticipants.length === 0" class="has-text-grey py-4">
-            Belum ada peserta yang bergabung.
+            No players have joined yet.
           </div>
           <div
             v-for="(p, idx) in sortedParticipants"
@@ -605,7 +605,7 @@ onUnmounted(() => {
                 outlined
                 size="is-small"
                 icon-left="delete"
-                title="Hapus peserta ini"
+                title="Remove this player"
                 @click="removeParticipant(p)"
               />
             </div>

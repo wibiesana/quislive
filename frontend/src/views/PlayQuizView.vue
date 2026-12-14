@@ -95,10 +95,10 @@ async function fetchState() {
 
 function confirmLeaveQuiz() {
   app?.proxy?.$buefy?.dialog.confirm({
-    title: 'Keluar dari Ujian',
-    message: 'Yakin ingin keluar/cancel dari sesi ujian ini? Skor dan jawaban Anda akan dihapus.',
-    confirmText: 'Ya, Keluar',
-    cancelText: 'Batal',
+    title: 'Leave Quiz',
+    message: 'Are you sure you want to leave/cancel this quiz session? Your score and answers will be removed.',
+    confirmText: 'Yes, Leave',
+    cancelText: 'Cancel',
     type: 'is-danger',
     onConfirm: async () => {
       leaving.value = true
@@ -114,7 +114,7 @@ function confirmLeaveQuiz() {
         clearPlayerSession(quizId)
         leaving.value = false
         app?.proxy?.$buefy?.toast.open({
-          message: 'Anda telah keluar dari ujian',
+          message: 'You have left the quiz',
           type: 'is-info',
         })
         router.replace({ name: 'home' })
@@ -135,7 +135,7 @@ async function fetchLeaderboard() {
   } else if (player.value && !loading.value) {
     clearPlayerSession(quizId)
     app?.proxy?.$buefy?.toast.open({
-      message: 'Sesi kuis direset atau Anda dikeluarkan. Silakan gabung ulang.',
+      message: 'Quiz session was reset or you were removed. Please rejoin.',
       type: 'is-warning',
     })
     router.replace({ name: 'home' })
@@ -162,7 +162,7 @@ async function submitAnswer(optionIndex) {
     await fetchLeaderboard()
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal mengirim jawaban'),
+      message: extractErrorMessage(err, 'Failed to submit answer'),
       type: 'is-danger',
     })
   } finally {
@@ -174,7 +174,7 @@ onMounted(async () => {
   const saved = getPlayerSession(quizId)
   if (!saved) {
     app?.proxy?.$buefy?.toast.open({
-      message: 'Silakan gabung kuis menggunakan kode terlebih dahulu',
+      message: 'Please join a quiz using a code first',
       type: 'is-warning',
     })
     router.replace({ name: 'home' })
@@ -204,14 +204,14 @@ onMounted(async () => {
     if (err?.status === 404) {
       clearPlayerSession(quizId)
       app?.proxy?.$buefy?.toast.open({
-        message: 'Sesi peserta tidak ditemukan. Silakan gabung kembali.',
+        message: 'Participant session not found. Please rejoin.',
         type: 'is-warning',
       })
       router.replace({ name: 'home' })
       return
     }
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal memuat sesi kuis'),
+      message: extractErrorMessage(err, 'Failed to load quiz session'),
       type: 'is-danger',
     })
   } finally {
@@ -248,7 +248,7 @@ onUnmounted(() => {
           </div>
           <div class="level-right">
             <span class="tag is-primary is-medium has-text-weight-bold mr-2">
-              Skor: {{ player.score || 0 }}
+              Score: {{ player.score || 0 }}
             </span>
             <b-button
               v-if="quiz.status !== 'finished'"
@@ -259,7 +259,7 @@ onUnmounted(() => {
               :loading="leaving"
               @click="confirmLeaveQuiz"
             >
-              Keluar
+              Leave
             </b-button>
           </div>
         </div>
@@ -270,8 +270,8 @@ onUnmounted(() => {
         <div class="player-pulse-badge mb-3">
           <b-icon icon="gamepad-variant" size="is-large" type="is-white" />
         </div>
-        <h2 class="title is-3 mt-3 mb-2">Kamu sudah masuk!</h2>
-        <p class="is-size-6 has-text-grey">Menunggu Host memulai kuis...</p>
+        <h2 class="title is-3 mt-3 mb-2">You're in!</h2>
+        <p class="is-size-6 has-text-grey">Waiting for the Host to start the quiz...</p>
 
         <transition-group name="chip-pop" tag="div" class="tags is-centered mt-4">
           <span v-for="p in leaderboard" :key="p.id" class="tag is-medium is-primary is-light">
@@ -287,9 +287,9 @@ onUnmounted(() => {
       >
         <div class="has-text-centered mb-4">
           <b-icon icon="podium-gold" size="is-large" type="is-warning" />
-          <h2 class="title is-3 mt-2 mb-1">Waktu Soal Habis!</h2>
+          <h2 class="title is-3 mt-2 mb-1">Time's Up!</h2>
           <p class="is-size-6 has-text-grey">
-            Peringkat sementara &bull; Menunggu soal berikutnya...
+            Current standings &bull; Waiting for next question...
           </p>
         </div>
 
@@ -300,7 +300,7 @@ onUnmounted(() => {
           class="mb-4"
         >
           <p class="is-size-6 has-text-weight-bold">
-            {{ lastAnswerResult.is_correct ? 'Jawaban Kamu Benar!' : 'Jawaban Kurang Tepat' }}
+            {{ lastAnswerResult.is_correct ? 'Correct Answer!' : 'Incorrect Answer' }}
             (+{{ lastAnswerResult.points_earned }} pts)
           </p>
         </b-message>
@@ -330,7 +330,7 @@ onUnmounted(() => {
         <div class="level is-mobile mb-2">
           <div class="level-left">
             <span class="tag is-dark is-medium">
-              Soal {{ Number(quiz.current_question_index) + 1 }} / {{ totalQuestions }}
+              Question {{ Number(quiz.current_question_index) + 1 }} / {{ totalQuestions }}
             </span>
           </div>
           <div class="level-right">
@@ -338,7 +338,7 @@ onUnmounted(() => {
               class="tag is-medium"
               :class="remainingSeconds <= 5 ? 'is-danger' : 'is-warning'"
             >
-              {{ remainingSeconds }} dtk
+              {{ remainingSeconds }}s
             </span>
           </div>
         </div>
@@ -361,11 +361,11 @@ onUnmounted(() => {
           class="mb-4"
         >
           <p class="is-size-5 has-text-weight-bold">
-            {{ lastAnswerResult.is_correct ? 'Jawaban Benar!' : 'Jawaban Kurang Tepat' }}
+            {{ lastAnswerResult.is_correct ? 'Correct Answer!' : 'Incorrect Answer' }}
           </p>
           <p>
-            Poin didapat: <strong>+{{ lastAnswerResult.points_earned }}</strong>
-            ({{ lastAnswerResult.response_time_ms }} ms) &bull; Total Skor:
+            Points earned: <strong>+{{ lastAnswerResult.points_earned }}</strong>
+            ({{ lastAnswerResult.response_time_ms }} ms) &bull; Total Score:
             <strong>{{ lastAnswerResult.total_score }}</strong>
           </p>
         </b-message>
@@ -396,8 +396,8 @@ onUnmounted(() => {
       <div v-else-if="quiz?.status === 'finished'" class="box p-5">
         <div class="has-text-centered mb-5">
           <b-icon icon="trophy" size="is-large" type="is-warning" />
-          <h2 class="title is-3 mt-2">Kuis Selesai!</h2>
-          <p class="subtitle is-6">Peringkat Akhir</p>
+          <h2 class="title is-3 mt-2">Quiz Finished!</h2>
+          <p class="is-size-6 has-text-grey">Final Leaderboard</p>
         </div>
 
         <div
@@ -417,7 +417,7 @@ onUnmounted(() => {
 
         <div class="has-text-centered mt-5">
           <b-button tag="router-link" :to="{ name: 'home' }" type="is-primary">
-            Gabung Kuis Lain
+            Join Another Quiz
           </b-button>
         </div>
       </div>

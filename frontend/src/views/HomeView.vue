@@ -61,12 +61,12 @@ async function leaveActiveQuiz() {
     clearPlayerSession(activeSession.value.quiz_id)
     activeSession.value = null
     app?.proxy?.$buefy?.toast.open({
-      message: 'Berhasil keluar dari ujian',
+      message: 'Left the quiz session',
       type: 'is-info',
     })
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal keluar dari ujian'),
+      message: extractErrorMessage(err, 'Failed to leave the quiz'),
       type: 'is-danger',
     })
   } finally {
@@ -79,7 +79,7 @@ async function joinQuiz() {
   const cleanNick = nickname.value.trim()
   if (!cleanCode || !cleanNick) {
     app?.proxy?.$buefy?.toast.open({
-      message: 'Masukkan kode kuis dan nama panggilan',
+      message: 'Please enter both the quiz code and your nickname',
       type: 'is-warning',
     })
     return
@@ -98,7 +98,7 @@ async function joinQuiz() {
     router.push({ name: 'play-quiz', params: { quizId: quiz.id } })
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal bergabung ke kuis'),
+      message: extractErrorMessage(err, 'Failed to join quiz'),
       type: 'is-danger',
       duration: 4000,
     })
@@ -120,16 +120,16 @@ onMounted(verifyActiveSession)
         class="mb-3"
       >
         <p class="has-text-weight-semibold mb-1">
-          Kamu sudah bergabung di kuis <strong>{{ activeSession.quiz_title }}</strong>
+          You are currently joined in <strong>{{ activeSession.quiz_title }}</strong>
           ({{ activeSession.quiz_code }})
         </p>
         <p class="is-size-7 mb-2">
-          Nama peserta: <strong>{{ activeSession.nickname }}</strong> &bull; Status:
+          Nickname: <strong>{{ activeSession.nickname }}</strong> &bull; Status:
           <strong>{{ activeSession.quiz_status }}</strong>
         </p>
         <div class="buttons are-small">
           <b-button type="is-primary" icon-left="play" @click="resumeQuiz">
-            Lanjutkan Ujian
+            Resume Quiz
           </b-button>
           <b-button
             type="is-danger"
@@ -138,7 +138,7 @@ onMounted(verifyActiveSession)
             :loading="leaving"
             @click="leaveActiveQuiz"
           >
-            Keluar / Cancel
+            Leave / Cancel
           </b-button>
         </div>
       </b-message>
@@ -153,14 +153,14 @@ onMounted(verifyActiveSession)
         </div>
         <h1 class="title is-3 mt-1 mb-1 has-text-weight-bold">QuisLive</h1>
         <p class="is-size-6 has-text-grey mb-3">
-          Masukkan kode kuis dari Host dan bersiaplah menjawab secepat mungkin!
+          Enter the quiz code from your Host and answer as fast as you can!
         </p>
 
         <form @submit.prevent="joinQuiz" class="has-text-left mt-3">
-          <b-field label="Kode Kuis">
+          <b-field label="Quiz Code">
             <b-input
               v-model="code"
-              placeholder="Contoh: A3K9P2"
+              placeholder="e.g. A3K9P2"
               size="is-medium"
               maxlength="12"
               custom-class="has-text-centered has-text-weight-bold is-uppercase"
@@ -168,10 +168,10 @@ onMounted(verifyActiveSession)
             />
           </b-field>
 
-          <b-field label="Nama Panggilan">
+          <b-field label="Nickname">
             <b-input
               v-model="nickname"
-              placeholder="Nama kamu di papan skor"
+              placeholder="Your name on the leaderboard"
               size="is-medium"
               maxlength="40"
               icon="account"
@@ -187,15 +187,15 @@ onMounted(verifyActiveSession)
             :loading="loading"
             class="mt-3"
           >
-            Gabung Sekarang
+            Join Now
           </b-button>
         </form>
 
         <hr class="my-3" />
         <p class="is-size-7 has-text-grey">
-          Ingin membuat kuis sendiri?
+          Want to create your own quiz?
           <router-link :to="{ name: 'host-dashboard' }" class="has-text-weight-semibold">
-            Buka Dashboard Host
+            Open Host Dashboard
           </router-link>
         </p>
       </div>

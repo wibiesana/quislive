@@ -52,7 +52,7 @@ async function saveCode() {
   const cleanCode = code.value.trim().toUpperCase()
   if (!cleanCode || !/^[A-Z0-9]{4,12}$/.test(cleanCode)) {
     app?.proxy?.$buefy?.toast.open({
-      message: 'Kode gabung harus 4–12 karakter huruf atau angka',
+      message: 'Join code must be 4–12 alphanumeric characters',
       type: 'is-warning',
     })
     return
@@ -70,13 +70,13 @@ async function saveCode() {
     isOpen.value = false
     app?.proxy?.$buefy?.toast.open({
       message: payload.cleared_participants
-        ? `Kode diubah ke ${payload.quiz.code} & peserta sebelumnya dihapus`
-        : `Kode gabung diubah ke ${payload.quiz.code}`,
+        ? `Code updated to ${payload.quiz.code} & previous participants cleared`
+        : `Join code updated to ${payload.quiz.code}`,
       type: 'is-success',
     })
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal mengubah kode gabung'),
+      message: extractErrorMessage(err, 'Failed to update join code'),
       type: 'is-danger',
     })
   } finally {
@@ -90,16 +90,16 @@ async function saveCode() {
     <form @submit.prevent="saveCode">
       <div class="modal-card" style="width: 460px; max-width: 95vw">
         <header class="modal-card-head">
-          <p class="modal-card-title">Edit Kode Gabung</p>
+          <p class="modal-card-title">Edit Join Code</p>
           <button type="button" class="delete" @click="isOpen = false" />
         </header>
 
         <section class="modal-card-body">
-          <b-field label="Kode Gabung (4–12 karakter huruf/angka)">
+          <b-field label="Join Code (4–12 alphanumeric characters)">
             <b-field>
               <b-input
                 v-model="code"
-                placeholder="Contoh: QUIZ01"
+                placeholder="e.g. QUIZ01"
                 maxlength="12"
                 expanded
                 custom-class="has-text-weight-bold is-uppercase"
@@ -113,7 +113,7 @@ async function saveCode() {
                   icon-left="shuffle"
                   @click="generateRandomCode"
                 >
-                  Acak
+                  Random
                 </b-button>
               </p>
             </b-field>
@@ -121,23 +121,23 @@ async function saveCode() {
 
           <div class="box has-background-warning-light p-3 mt-3">
             <p class="is-size-7 mb-2">
-              <span v-if="checking">Memeriksa jumlah peserta...</span>
+              <span v-if="checking">Checking participant count...</span>
               <span v-else-if="participantCount > 0">
-                Kuis ini sebelumnya sudah digunakan dan memiliki
-                <strong>{{ participantCount }} peserta</strong>.
+                This quiz has previously been used and has
+                <strong>{{ participantCount }} participants</strong>.
               </span>
-              <span v-else>Belum ada peserta pada kuis ini (0 peserta).</span>
+              <span v-else>No participants in this quiz yet (0 participants).</span>
             </p>
             <b-checkbox v-model="clearParticipants" type="is-danger">
-              Hapus semua peserta &amp; jawaban sebelumnya
+              Clear all previous participants &amp; answers
             </b-checkbox>
           </div>
         </section>
 
         <footer class="modal-card-foot is-justify-content-flex-end">
-          <b-button @click="isOpen = false">Batal</b-button>
+          <b-button @click="isOpen = false">Cancel</b-button>
           <b-button native-type="submit" type="is-primary" :loading="saving">
-            Simpan Kode
+            Save Code
           </b-button>
         </footer>
       </div>

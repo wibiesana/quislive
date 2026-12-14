@@ -61,7 +61,7 @@ async function loadData() {
     }))
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal memuat data kuis'),
+      message: extractErrorMessage(err, 'Failed to load quiz data'),
       type: 'is-danger',
     })
   } finally {
@@ -109,7 +109,7 @@ async function addQuestion() {
   const cleanOpts = form.value.options.map((o) => o.trim())
   if (!hasQuestionContent(form.value.question_text) || cleanOpts.some((o) => !o)) {
     app?.proxy?.$buefy?.toast.open({
-      message: 'Isi pertanyaan (teks/gambar) dan keempat pilihan jawaban',
+      message: 'Please enter the question (text/image) and all four answer options',
       type: 'is-warning',
     })
     return
@@ -132,7 +132,7 @@ async function addQuestion() {
           ? { ...updated, options: parseOptions(updated.options) }
           : item
       )
-      app?.proxy?.$buefy?.toast.open({ message: 'Soal diperbarui', type: 'is-success' })
+      app?.proxy?.$buefy?.toast.open({ message: 'Question updated', type: 'is-success' })
     } else {
       const nextIndex = questions.value.length
       const res = await padi.table('questions').create({
@@ -149,12 +149,12 @@ async function addQuestion() {
         ...created,
         options: parseOptions(created.options),
       })
-      app?.proxy?.$buefy?.toast.open({ message: 'Soal ditambahkan', type: 'is-success' })
+      app?.proxy?.$buefy?.toast.open({ message: 'Question added', type: 'is-success' })
     }
     resetForm()
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal menyimpan soal'),
+      message: extractErrorMessage(err, 'Failed to save question'),
       type: 'is-danger',
     })
   } finally {
@@ -166,10 +166,10 @@ async function deleteQuestion(q) {
   try {
     await padi.table('questions').delete(q.id)
     questions.value = questions.value.filter((item) => item.id !== q.id)
-    app?.proxy?.$buefy?.toast.open({ message: 'Soal dihapus', type: 'is-info' })
+    app?.proxy?.$buefy?.toast.open({ message: 'Question deleted', type: 'is-info' })
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal menghapus soal'),
+      message: extractErrorMessage(err, 'Failed to delete question'),
       type: 'is-danger',
     })
   }
@@ -184,11 +184,11 @@ onMounted(loadData)
       <div class="level-left">
         <div>
           <router-link :to="{ name: 'host-dashboard' }" class="is-size-7">
-            &larr; Kembali ke Dashboard
+            &larr; Back to Dashboard
           </router-link>
-          <h1 class="title is-3 mt-1">{{ quiz?.title || 'Editor Soal' }}</h1>
+          <h1 class="title is-3 mt-1">{{ quiz?.title || 'Question Builder' }}</h1>
           <p v-if="quiz" class="subtitle is-6">
-            Kode Gabung: <b-tag type="is-primary">{{ quiz.code }}</b-tag>
+            Join Code: <b-tag type="is-primary">{{ quiz.code }}</b-tag>
             <b-button
               size="is-small"
               type="is-light"
@@ -196,7 +196,7 @@ onMounted(loadData)
               class="ml-2"
               @click="showEditCodeModal = true"
             >
-              Edit Kode
+              Edit Code
             </b-button>
           </p>
         </div>
@@ -210,27 +210,32 @@ onMounted(loadData)
           size="is-medium"
           icon-left="play"
         >
-          Buka Live Room
+          Open Live Room
         </b-button>
       </div>
     </div>
 
-    <b-modal v-model="showForm" has-modal-card :can-cancel="['escape', 'x']">
-      <form @submit.prevent="addQuestion">
-        <div class="modal-card" style="width: 760px; max-width: 96vw">
+    <b-modal
+      v-model="showForm"
+      has-modal-card
+      custom-class="right-drawer-modal"
+      :can-cancel="['escape', 'x']"
+    >
+      <form @submit.prevent="addQuestion" class="drawer-form">
+        <div class="modal-card drawer-card">
           <header class="modal-card-head">
             <p class="modal-card-title">
-              {{ editingId ? 'Edit Soal' : 'Tambah Soal Baru' }}
+              {{ editingId ? 'Edit Question' : 'Add New Question' }}
             </p>
             <button type="button" class="delete" @click="resetForm" />
           </header>
 
           <section class="modal-card-body">
-            <b-field label="Pertanyaan (WYSIWYG & Gambar)">
+            <b-field label="Question (WYSIWYG &amp; Image)">
               <RichQuestionEditor v-model="form.question_text" />
             </b-field>
 
-            <b-field label="Pilihan Jawaban (klik A/B/C/D untuk jawaban benar)">
+            <b-field label="Answer Options (click A/B/C/D to mark the correct answer)">
               <div>
                 <b-field v-for="idx in [0, 1, 2, 3]" :key="idx" class="mb-2">
                   <p class="control">
@@ -238,7 +243,7 @@ onMounted(loadData)
                       native-type="button"
                       :type="Number(form.correct_option) === idx ? 'is-success' : 'is-light'"
                       :icon-left="Number(form.correct_option) === idx ? 'check' : undefined"
-                      title="Tandai sebagai jawaban benar"
+                      title="Mark as correct answer"
                       @click="form.correct_option = idx"
                     >
                       <strong>{{ String.fromCharCode(65 + idx) }}</strong>
@@ -246,7 +251,7 @@ onMounted(loadData)
                   </p>
                   <b-input
                     v-model="form.options[idx]"
-                    :placeholder="`Jawaban ${String.fromCharCode(65 + idx)}`"
+                    :placeholder="`Option ${String.fromCharCode(65 + idx)}`"
                     expanded
                     required
                   />
@@ -256,12 +261,12 @@ onMounted(loadData)
 
             <div class="columns">
               <div class="column">
-                <b-field label="Waktu (detik)">
+                <b-field label="Time Limit (sec)">
                   <b-input v-model.number="form.time_limit" type="number" min="5" max="120" />
                 </b-field>
               </div>
               <div class="column">
-                <b-field label="Poin Maks">
+                <b-field label="Max Points">
                   <b-input v-model.number="form.max_points" type="number" min="100" step="100" />
                 </b-field>
               </div>
@@ -269,14 +274,14 @@ onMounted(loadData)
           </section>
 
           <footer class="modal-card-foot is-justify-content-flex-end">
-            <b-button @click="resetForm">Batal</b-button>
+            <b-button @click="resetForm">Cancel</b-button>
             <b-button
               native-type="submit"
               type="is-primary"
               :loading="saving"
               :icon-left="editingId ? 'content-save' : 'plus'"
             >
-              {{ editingId ? 'Simpan Perubahan' : 'Simpan Soal' }}
+              {{ editingId ? 'Save Changes' : 'Save Question' }}
             </b-button>
           </footer>
         </div>
@@ -286,7 +291,7 @@ onMounted(loadData)
     <div class="box">
       <div class="level is-mobile mb-4">
         <div class="level-left">
-          <h2 class="title is-5 mb-0">Daftar Soal ({{ questions.length }})</h2>
+          <h2 class="title is-5 mb-0">Questions ({{ questions.length }})</h2>
         </div>
         <div class="level-right">
           <b-button
@@ -294,7 +299,7 @@ onMounted(loadData)
             icon-left="plus"
             @click="startCreate"
           >
-            Tambah Soal Baru
+            Add Question
           </b-button>
         </div>
       </div>
@@ -302,7 +307,7 @@ onMounted(loadData)
       <b-loading :is-full-page="false" v-model="loading" />
 
       <div v-if="!loading && questions.length === 0" class="has-text-grey py-5 has-text-centered">
-        Belum ada soal. Klik <strong>Tambah Soal Baru</strong> untuk mulai membuat soal.
+        No questions yet. Click <strong>Add Question</strong> to create your first question.
       </div>
 
       <div
@@ -349,7 +354,7 @@ onMounted(loadData)
         </div>
 
         <div class="is-size-7 has-text-grey mt-2">
-          Waktu: {{ q.time_limit }} detik &bull; Poin Maks: {{ q.max_points }}
+          Time: {{ q.time_limit }}s &bull; Max Points: {{ q.max_points }}
         </div>
       </div>
     </div>
@@ -361,3 +366,45 @@ onMounted(loadData)
     />
   </div>
 </template>
+
+<style>
+.right-drawer-modal {
+  justify-content: flex-end !important;
+  align-items: stretch !important;
+}
+
+.right-drawer-modal .animation-content,
+.right-drawer-modal .modal-content {
+  margin: 0 !important;
+  max-height: 100vh !important;
+  height: 100vh !important;
+  width: auto !important;
+  display: flex;
+}
+
+.right-drawer-modal .drawer-form {
+  display: flex;
+  height: 100vh;
+}
+
+.right-drawer-modal .drawer-card {
+  width: 640px;
+  max-width: 95vw;
+  height: 100vh;
+  max-height: 100vh;
+  margin: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.right-drawer-modal .modal-card-head,
+.right-drawer-modal .modal-card-foot {
+  border-radius: 0;
+}
+
+.right-drawer-modal .modal-card-body {
+  flex: 1;
+  overflow-y: auto;
+}
+</style>

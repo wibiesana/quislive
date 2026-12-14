@@ -45,7 +45,7 @@ async function fetchQuizzes() {
     quizzes.value = unwrapItems(res)
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal memuat daftar kuis'),
+      message: extractErrorMessage(err, 'Failed to load quizzes'),
       type: 'is-danger',
     })
   } finally {
@@ -71,13 +71,13 @@ async function createQuiz() {
     showCreateModal.value = false
     newQuiz.value = { title: '', description: '' }
     app?.proxy?.$buefy?.toast.open({
-      message: `Kuis dibuat dengan kode ${created.code}`,
+      message: `Quiz created with code ${created.code}`,
       type: 'is-success',
     })
     router.push({ name: 'quiz-builder', params: { id: created.id } })
   } catch (err) {
     app?.proxy?.$buefy?.toast.open({
-      message: extractErrorMessage(err, 'Gagal membuat kuis'),
+      message: extractErrorMessage(err, 'Failed to create quiz'),
       type: 'is-danger',
     })
   } finally {
@@ -87,19 +87,19 @@ async function createQuiz() {
 
 function confirmDelete(quiz) {
   app?.proxy?.$buefy?.dialog.confirm({
-    title: 'Hapus Kuis',
-    message: `Yakin ingin menghapus kuis <b>${quiz.title}</b>?`,
-    confirmText: 'Hapus',
-    cancelText: 'Batal',
+    title: 'Delete Quiz',
+    message: `Are you sure you want to delete <b>${quiz.title}</b>?`,
+    confirmText: 'Delete',
+    cancelText: 'Cancel',
     type: 'is-danger',
     onConfirm: async () => {
       try {
         await padi.table('quizzes').delete(quiz.id)
         quizzes.value = quizzes.value.filter((q) => q.id !== quiz.id)
-        app?.proxy?.$buefy?.toast.open({ message: 'Kuis dihapus', type: 'is-info' })
+        app?.proxy?.$buefy?.toast.open({ message: 'Quiz deleted', type: 'is-info' })
       } catch (err) {
         app?.proxy?.$buefy?.toast.open({
-          message: extractErrorMessage(err, 'Gagal menghapus kuis'),
+          message: extractErrorMessage(err, 'Failed to delete quiz'),
           type: 'is-danger',
         })
       }
@@ -115,29 +115,29 @@ onMounted(fetchQuizzes)
     <div class="level mb-5">
       <div class="level-left">
         <div>
-          <h1 class="title is-3">Dashboard Host</h1>
-          <p class="subtitle is-6 has-text-grey">
-            Buat kuis, kelola soal, dan jalankan sesi kuis live.
+          <h1 class="title is-3">Host Dashboard</h1>
+          <p class="is-size-6 has-text-grey">
+            Create quizzes, manage questions, and host live sessions.
           </p>
         </div>
       </div>
       <div class="level-right">
         <b-button type="is-primary" icon-left="plus" @click="showCreateModal = true">
-          Buat Kuis Baru
+          Create New Quiz
         </b-button>
       </div>
     </div>
 
     <div class="box">
       <b-table :data="quizzes" :loading="loading" hoverable striped>
-        <b-table-column field="title" label="Judul Kuis" v-slot="{ row }">
+        <b-table-column field="title" label="Quiz Title" v-slot="{ row }">
           <strong>{{ row.title }}</strong>
           <div v-if="row.description" class="is-size-7 has-text-grey">
             {{ row.description }}
           </div>
         </b-table-column>
 
-        <b-table-column field="code" label="Kode Gabung" width="140" v-slot="{ row }">
+        <b-table-column field="code" label="Join Code" width="140" v-slot="{ row }">
           <b-tag type="is-primary" class="has-text-weight-bold is-medium">
             {{ row.code }}
           </b-tag>
@@ -147,7 +147,7 @@ onMounted(fetchQuizzes)
           <b-tag :type="statusTagType(row.status)">{{ row.status }}</b-tag>
         </b-table-column>
 
-        <b-table-column label="Aksi" width="280" v-slot="{ row }">
+        <b-table-column label="Actions" width="280" v-slot="{ row }">
           <div class="buttons are-small">
             <b-button
               tag="router-link"
@@ -156,7 +156,7 @@ onMounted(fetchQuizzes)
               outlined
               icon-left="pencil"
             >
-              Soal
+              Questions
             </b-button>
             <b-button
               tag="router-link"
@@ -177,7 +177,7 @@ onMounted(fetchQuizzes)
 
         <template #empty>
           <div class="has-text-centered py-5 has-text-grey">
-            Belum ada kuis. Klik <strong>Buat Kuis Baru</strong> untuk memulai!
+            No quizzes yet. Click <strong>Create New Quiz</strong> to get started!
           </div>
         </template>
       </b-table>
@@ -187,30 +187,30 @@ onMounted(fetchQuizzes)
       <form @submit.prevent="createQuiz">
         <div class="modal-card" style="width: 460px; max-width: 95vw">
           <header class="modal-card-head">
-            <p class="modal-card-title">Buat Kuis Baru</p>
+            <p class="modal-card-title">Create New Quiz</p>
             <button type="button" class="delete" @click="showCreateModal = false" />
           </header>
           <section class="modal-card-body">
-            <b-field label="Judul Kuis">
+            <b-field label="Quiz Title">
               <b-input
                 v-model="newQuiz.title"
-                placeholder="Contoh: Kuis Pengetahuan Umum"
+                placeholder="e.g. General Knowledge Quiz"
                 required
               />
             </b-field>
-            <b-field label="Deskripsi (Opsional)">
+            <b-field label="Description (Optional)">
               <b-input
                 v-model="newQuiz.description"
                 type="textarea"
                 rows="2"
-                placeholder="Deskripsi singkat tentang kuis ini"
+                placeholder="Short description about this quiz"
               />
             </b-field>
           </section>
           <footer class="modal-card-foot is-justify-content-flex-end">
-            <b-button @click="showCreateModal = false">Batal</b-button>
+            <b-button @click="showCreateModal = false">Cancel</b-button>
             <b-button native-type="submit" type="is-primary" :loading="creating">
-              Buat & Tambah Soal
+              Create &amp; Add Questions
             </b-button>
           </footer>
         </div>

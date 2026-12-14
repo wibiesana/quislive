@@ -16,7 +16,7 @@ export default function handler(req, ctx) {
 
   const code = typeof rawCode === "string" ? rawCode.trim().toUpperCase() : "";
   if (!code || !/^[A-Z0-9]{4,12}$/.test(code)) {
-    return ctx.error("Kode gabung harus 4-12 karakter huruf atau angka", 400);
+    return ctx.error("Join code must be 4-12 alphanumeric characters", 400);
   }
 
   const quizzes = ctx.table("quizzes");
@@ -32,7 +32,7 @@ export default function handler(req, ctx) {
     [code, quiz.id]
   );
   if (conflict) {
-    return ctx.error("Kode gabung sudah digunakan oleh kuis lain", 409);
+    return ctx.error("This join code is already used by another quiz", 409);
   }
 
   const result = ctx.db.transaction((tx) => {

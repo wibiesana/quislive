@@ -31,7 +31,7 @@ export function unwrapItems(res) {
   return Array.isArray(res) ? res : []
 }
 
-export function extractErrorMessage(err, fallback = 'Terjadi kesalahan') {
+export function extractErrorMessage(err, fallback = 'Something went wrong') {
   return (
     err?.data?.message ||
     err?.response?.message ||
