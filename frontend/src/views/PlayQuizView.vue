@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import padi, { unwrapItem, unwrapItems, extractErrorMessage } from '@/lib/padi'
 import { getPlayerSession, clearPlayerSession } from '@/lib/playerSession'
 import { sanitizeQuestionHtml } from '@/lib/sanitizeHtml'
+import { showInterstitialAd } from '@/lib/admob'
 
 const route = useRoute()
 const router = useRouter()
@@ -26,6 +27,7 @@ let unsubQuiz = null
 let unsubParticipants = null
 let unsubResync = null
 let timerHandle = null
+let shownFinishAd = false
 
 function extractRelationId(val) {
   if (!val) return ''
@@ -93,6 +95,10 @@ async function fetchState() {
   } else if (payload.question?.id && payload.question.id !== prevQid) {
     answeredQuestionId.value = ''
     lastAnswerResult.value = null
+  }
+  if (payload.quiz?.status === 'finished' && !shownFinishAd) {
+    shownFinishAd = true
+    showInterstitialAd()
   }
   startCountdown()
 }

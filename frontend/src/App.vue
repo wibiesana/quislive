@@ -1,12 +1,17 @@
 <script setup>
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { getCurrentInstance } from 'vue'
+import { getCurrentInstance, onMounted } from 'vue'
 import { APP_NAME } from '@/lib/padi'
+import { showBannerAd } from '@/lib/admob'
 
 const router = useRouter()
 const auth = useAuthStore()
 const app = getCurrentInstance()
+
+onMounted(() => {
+  showBannerAd()
+})
 
 async function handleLogout() {
   await auth.logout()
