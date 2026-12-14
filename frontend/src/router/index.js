@@ -7,6 +7,7 @@ import HostDashboardView from '@/views/HostDashboardView.vue'
 import QuizBuilderView from '@/views/QuizBuilderView.vue'
 import HostLiveView from '@/views/HostLiveView.vue'
 import PlayQuizView from '@/views/PlayQuizView.vue'
+import ProfileView from '@/views/ProfileView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -35,6 +36,12 @@ const router = createRouter({
       path: '/play/:quizId',
       name: 'play-quiz',
       component: PlayQuizView,
+    },
+    {
+      path: '/profile',
+      name: 'profile',
+      component: ProfileView,
+      meta: { requiresAuth: true },
     },
   ],
 })

@@ -42,43 +42,49 @@ async function handleLogout() {
       </template>
 
       <template #end>
-        <b-navbar-item tag="div">
-          <div class="buttons">
-            <template v-if="auth.isAuthenticated">
-              <span class="tag is-light is-medium mr-2">
-                <b-icon icon="account" size="is-small" class="mr-1" />
-                {{ auth.user?.name || auth.user?.email }}
+        <template v-if="auth.isAuthenticated">
+          <b-navbar-dropdown right>
+            <template #label>
+              <span class="is-inline-flex is-align-items-center">
+                <img
+                  v-if="auth.user?.avatar"
+                  :src="auth.user.avatar"
+                  alt="Avatar"
+                  class="mr-2"
+                  style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover"
+                />
+                <b-icon v-else icon="account-circle" class="mr-1" />
+                <span>{{ auth.user?.name || auth.user?.email }}</span>
               </span>
-              <b-button
-                type="is-light"
-                rounded
-                outlined
-                size="is-small"
-                icon-left="logout"
-                @click="handleLogout"
-              >
-                Sign Out
-              </b-button>
             </template>
-            <template v-else>
-              <b-button
-                tag="router-link"
-                :to="{ name: 'auth' }"
-                type="is-warning"
-                rounded
-                icon-left="login"
-                class="has-text-weight-semibold"
-              >
-                Host Login
-              </b-button>
-            </template>
-          </div>
+
+            <b-navbar-item tag="router-link" :to="{ name: 'profile' }">
+              <b-icon icon="account-edit" size="is-small" class="mr-2" />
+              Profile
+            </b-navbar-item>
+            <b-navbar-item @click="handleLogout">
+              <b-icon icon="logout" size="is-small" class="mr-2 has-text-danger" />
+              <span class="has-text-danger">Sign Out</span>
+            </b-navbar-item>
+          </b-navbar-dropdown>
+        </template>
+        <b-navbar-item v-else tag="div">
+          <b-button
+            tag="router-link"
+            :to="{ name: 'auth' }"
+            type="is-warning"
+            rounded
+            icon-left="login"
+            class="has-text-weight-semibold"
+          >
+            Host Login
+          </b-button>
         </b-navbar-item>
       </template>
     </b-navbar>
 
-    <main class="section py-4 px-3">
-      <div class="container">
+    <main class="section py-4 px-4">
+      <div class="container is-fluid px-2">
         <router-view />
       </div>
     </main>

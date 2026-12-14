@@ -4,6 +4,8 @@ import padi, { unwrapItem, extractErrorMessage } from '@/lib/padi'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
+  bucket: { type: String, default: 'quiz-images' },
+  lockAspectRatio: { type: String, default: '' },
 })
 
 const emit = defineEmits(['update:modelValue', 'uploaded'])
@@ -70,7 +72,11 @@ function resetState() {
 }
 
 watch(isOpen, (open) => {
-  if (!open) resetState()
+  if (open) {
+    aspectRatio.value = props.lockAspectRatio || 'free'
+  } else {
+    resetState()
+  }
 })
 
 onMounted(() => {
@@ -317,11 +323,12 @@ async function uploadImage() {
       type: format.value,
     })
 
-    const res = await padi.storage.upload('quiz-images', file)
+    const bucketName = props.bucket || 'quiz-images'
+    const res = await padi.storage.upload(bucketName, file)
     const item = unwrapItem(res)
     const finalUrl = item?.url
       ? padi.files.getUrl(item.url)
-      : padi.files.getUrl('quiz-images', item?.filename || file.name)
+      : padi.files.getUrl(bucketName, item?.filename || file.name)
 
     emit('uploaded', finalUrl)
     isOpen.value = false
@@ -345,7 +352,14 @@ async function uploadImage() {
     <div class="modal-card" style="width: 700px; max-width: 96vw">
       <header class="modal-card-head">
         <p class="modal-card-title">Upload, Crop &amp; Compress Image</p>
-        <button type="button" class="delete" @click="isOpen = false" />
+        <b-button
+          type="is-light"
+          size="is-small"
+          rounded
+          icon-left="close"
+          aria-label="Close"
+          @click="isOpen = false"
+        />
       </header>
 
       <section class="modal-card-body">
@@ -368,7 +382,12 @@ async function uploadImage() {
           <div class="columns is-mobile is-multiline">
             <div class="column is-4">
               <b-field label="Aspect Ratio">
-                <b-select v-model="aspectRatio" size="is-small" expanded>
+                <b-select
+                  v-model="aspectRatio"
+                  size="is-small"
+                  expanded
+                  :disabled="Boolean(lockAspectRatio)"
+                >
                   <option value="free">Free</option>
                   <option value="16:9">16:9 (Widescreen)</option>
                   <option value="4:3">4:3 (Standard)</option>

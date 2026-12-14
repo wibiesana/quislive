@@ -38,6 +38,21 @@ export const useAuthStore = defineStore('auth', () => {
     return login(email, password)
   }
 
+  async function updateProfile(data) {
+    const res = await padi.auth.updateProfile(data)
+    const unwrapped = res?.item?.user ?? res?.item?.record ?? res?.item ?? res
+    const nextUser = unwrapped && unwrapped.id ? unwrapped : { ...(user.value || {}), ...data }
+    if (token.value) {
+      padi.authStore.save(token.value, nextUser)
+    }
+    user.value = nextUser
+    return nextUser
+  }
+
+  async function changePassword(oldPassword, newPassword, passwordConfirm) {
+    return padi.auth.changePassword(oldPassword, newPassword, passwordConfirm)
+  }
+
   async function logout() {
     try {
       await padi.auth.logout()
@@ -53,6 +68,8 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     login,
     register,
+    updateProfile,
+    changePassword,
     logout,
   }
 })

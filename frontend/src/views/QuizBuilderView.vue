@@ -219,7 +219,7 @@ onMounted(loadData)
       v-model="showForm"
       has-modal-card
       custom-class="right-drawer-modal"
-      :can-cancel="['escape', 'x']"
+      :can-cancel="['escape']"
     >
       <form @submit.prevent="addQuestion" class="drawer-form">
         <div class="modal-card drawer-card">
@@ -227,7 +227,14 @@ onMounted(loadData)
             <p class="modal-card-title">
               {{ editingId ? 'Edit Question' : 'Add New Question' }}
             </p>
-            <button type="button" class="delete" @click="resetForm" />
+            <b-button
+              type="is-light"
+              size="is-small"
+              rounded
+              icon-left="close"
+              aria-label="Close"
+              @click="resetForm"
+            />
           </header>
 
           <section class="modal-card-body">
@@ -253,6 +260,7 @@ onMounted(loadData)
                     v-model="form.options[idx]"
                     :placeholder="`Option ${String.fromCharCode(65 + idx)}`"
                     expanded
+                    validation-message="Please fill out this field."
                     required
                   />
                 </b-field>
@@ -369,13 +377,14 @@ onMounted(loadData)
 
 <style>
 .right-drawer-modal {
+  flex-direction: row !important;
   justify-content: flex-end !important;
   align-items: stretch !important;
 }
 
 .right-drawer-modal .animation-content,
 .right-drawer-modal .modal-content {
-  margin: 0 !important;
+  margin: 0 0 0 auto !important;
   max-height: 100vh !important;
   height: 100vh !important;
   width: auto !important;

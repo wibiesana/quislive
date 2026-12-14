@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | `users` | `auth` | `on` | `disabled` | `id`, `name`, `role`, `status`, `email_verified_at`, `remember_token`, `last_login_at`, `avatar`, `username`, `email`, `password`, `passwordHash`, `emailVisibility`, `verified`, `tokenKey` |
 | `answers` | `base` | `on` | `all` | `id`, `quiz_id`, `question_id`, `participant_id`, `selected_option`, `is_correct`, `response_time_ms`, `points_earned` |
-| `participants` | `base` | `on` | `all` | `id`, `quiz_id`, `user_id`, `nickname`, `player_token`, `score` |
+| `participants` | `base` | `on` | `custom` | `id`, `quiz_id`, `user_id`, `nickname`, `player_token`, `score` |
 | `questions` | `base` | `on` | `all` | `id`, `quiz_id`, `order_index`, `question_text`, `options`, `correct_option`, `time_limit`, `max_points` |
 | `quizzes` | `base` | `on` | `all` | `id`, `title`, `description`, `code`, `host_id`, `status`, `current_question_index`, `current_question_id`, `question_started_at` |
 
@@ -115,8 +115,10 @@
 
 **Resource & Relation Config:**
 - **Realtime SSE:** ON (`realtime: true`)
-- **Embedded Relations Mode:** All Relations (`*`) via `autoLoadRelations: true`
-- **Resource Fields:** All columns (`*`)
+- **Embedded Relations Mode:** Custom Relations (`resourceRelations`)
+- **Resource Fields (Projected):** `id`, `quiz_id`, `user_id`, `nickname`, `score`
+- **Custom Relations (`resourceRelations`):** default: `user`
+- **Custom Relation Fields:** `user` -> [`id`, `username`, `name`, `avatar`]
 
 **Expected Record Shape (`GET /api/participants`):**
 ```json
@@ -125,17 +127,12 @@
   "quiz_id": "rec_1234567890",
   "user_id": "rec_1234567890",
   "nickname": "string",
-  "player_token": "string",
   "score": 10,
-  "created": "2026-01-01T00:00:00Z",
-  "updated": "2026-01-01T00:00:00Z",
   "user": {
     "id": "rec_1234567890",
-    "username": "string"
-  },
-  "quiz": {
-    "id": "rec_1234567890",
-    "title": "string"
+    "username": "...",
+    "name": "...",
+    "avatar": "..."
   }
 }
 ```

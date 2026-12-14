@@ -91,7 +91,14 @@ async function saveCode() {
       <div class="modal-card" style="width: 460px; max-width: 95vw">
         <header class="modal-card-head">
           <p class="modal-card-title">Edit Join Code</p>
-          <button type="button" class="delete" @click="isOpen = false" />
+          <b-button
+            type="is-light"
+            size="is-small"
+            rounded
+            icon-left="close"
+            aria-label="Close"
+            @click="isOpen = false"
+          />
         </header>
 
         <section class="modal-card-body">
@@ -103,6 +110,7 @@ async function saveCode() {
                 maxlength="12"
                 expanded
                 custom-class="has-text-weight-bold is-uppercase"
+                validation-message="Please fill out this field."
                 required
               />
               <p class="control">

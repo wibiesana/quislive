@@ -80,6 +80,7 @@ async function handleRegister() {
                   v-model="loginForm.identity"
                   type="text"
                   placeholder="host@example.com"
+                  validation-message="Please fill out this field."
                   required
                 />
               </b-field>
@@ -88,6 +89,7 @@ async function handleRegister() {
                   v-model="loginForm.password"
                   type="password"
                   password-reveal
+                  validation-message="Please fill out this field."
                   required
                 />
               </b-field>

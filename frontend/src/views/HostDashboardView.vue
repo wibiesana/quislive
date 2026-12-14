@@ -188,13 +188,21 @@ onMounted(fetchQuizzes)
         <div class="modal-card" style="width: 460px; max-width: 95vw">
           <header class="modal-card-head">
             <p class="modal-card-title">Create New Quiz</p>
-            <button type="button" class="delete" @click="showCreateModal = false" />
+            <b-button
+              type="is-light"
+              size="is-small"
+              rounded
+              icon-left="close"
+              aria-label="Close"
+              @click="showCreateModal = false"
+            />
           </header>
           <section class="modal-card-body">
             <b-field label="Quiz Title">
               <b-input
                 v-model="newQuiz.title"
                 placeholder="e.g. General Knowledge Quiz"
+                validation-message="Please fill out this field."
                 required
               />
             </b-field>

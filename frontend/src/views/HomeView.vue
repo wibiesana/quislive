@@ -1,6 +1,7 @@
 <script setup>
-import { ref, onMounted, getCurrentInstance } from 'vue'
+import { ref, watch, onMounted, getCurrentInstance } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 import padi, { unwrapItem, extractErrorMessage } from '@/lib/padi'
 import {
   savePlayerSession,
@@ -9,10 +10,23 @@ import {
 } from '@/lib/playerSession'
 
 const router = useRouter()
+const auth = useAuthStore()
 const app = getCurrentInstance()
 
 const code = ref('')
 const nickname = ref('')
+
+watch(
+  () => auth.user,
+  (u) => {
+    if (u && !nickname.value.trim()) {
+      nickname.value = u.name || u.username || u.email || ''
+    } else if (!u) {
+      nickname.value = ''
+    }
+  },
+  { immediate: true }
+)
 const loading = ref(false)
 const leaving = ref(false)
 const activeSession = ref(null)
@@ -164,6 +178,7 @@ onMounted(verifyActiveSession)
               size="is-medium"
               maxlength="12"
               custom-class="has-text-centered has-text-weight-bold is-uppercase"
+              validation-message="Please fill out this field."
               required
             />
           </b-field>
@@ -175,6 +190,7 @@ onMounted(verifyActiveSession)
               size="is-medium"
               maxlength="40"
               icon="account"
+              validation-message="Please fill out this field."
               required
             />
           </b-field>

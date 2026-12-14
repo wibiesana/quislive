@@ -46,6 +46,10 @@ const hasAnsweredCurrent = computed(
   () => Boolean(currentQuestion.value?.id && answeredQuestionId.value === currentQuestion.value.id)
 )
 
+function participantAvatar(p) {
+  return p?.user?.avatar || p?.user_id?.avatar || ''
+}
+
 function startCountdown() {
   stopCountdown()
   if (!quiz.value || quiz.value.status !== 'active' || !currentQuestion.value) {
@@ -229,13 +233,7 @@ onUnmounted(() => {
 
 <template>
   <div class="columns is-centered">
-    <div
-      :class="
-        quiz?.status === 'active' || quiz?.status === 'leaderboard'
-          ? 'column is-11-desktop'
-          : 'column is-8-desktop'
-      "
-    >
+    <div class="column is-12">
       <b-loading :is-full-page="false" v-model="loading" />
 
       <div v-if="player && quiz" class="box py-3 px-4 mb-4">
@@ -274,7 +272,18 @@ onUnmounted(() => {
         <p class="is-size-6 has-text-grey">Waiting for the Host to start the quiz...</p>
 
         <transition-group name="chip-pop" tag="div" class="tags is-centered mt-4">
-          <span v-for="p in leaderboard" :key="p.id" class="tag is-medium is-primary is-light">
+          <span
+            v-for="p in leaderboard"
+            :key="p.id"
+            class="tag is-medium is-primary is-light is-inline-flex is-align-items-center"
+          >
+            <img
+              v-if="participantAvatar(p)"
+              :src="participantAvatar(p)"
+              :alt="p.nickname"
+              class="mr-2"
+              style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover"
+            />
             {{ p.nickname }}
           </span>
         </transition-group>
@@ -385,7 +394,6 @@ onUnmounted(() => {
               :disabled="hasAnsweredCurrent || remainingSeconds === 0 || submitting"
               @click="submitAnswer(idx)"
             >
-              <span class="has-text-weight-bold mr-2">{{ optionLabels[idx] }}.</span>
               <span>{{ opt }}</span>
             </b-button>
           </div>

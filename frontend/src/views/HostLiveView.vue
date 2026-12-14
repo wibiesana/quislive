@@ -72,6 +72,10 @@ function chipColor(name) {
   return chipPalette[sum % chipPalette.length]
 }
 
+function participantAvatar(p) {
+  return p?.user?.avatar || p?.user_id?.avatar || ''
+}
+
 const optionThemes = [
   { colorClass: 'opt-red', icon: 'triangle' },
   { colorClass: 'opt-blue', icon: 'cards-diamond' },
@@ -435,7 +439,13 @@ onUnmounted(() => {
                 class="player-chip"
                 :style="{ animationDelay: `${(idx % 6) * 0.15}s` }"
               >
-                <span class="chip-avatar" :style="{ background: chipColor(p.nickname) }">
+                <img
+                  v-if="participantAvatar(p)"
+                  :src="participantAvatar(p)"
+                  :alt="p.nickname"
+                  class="chip-avatar-img"
+                />
+                <span v-else class="chip-avatar" :style="{ background: chipColor(p.nickname) }">
                   {{ (p.nickname || '?').charAt(0).toUpperCase() }}
                 </span>
                 <span class="chip-name">{{ p.nickname }}</span>
@@ -529,8 +539,7 @@ onUnmounted(() => {
               class="column is-6"
             >
               <div class="host-option-card" :class="optionThemes[idx % 4].colorClass">
-                <b-icon :icon="optionThemes[idx % 4].icon" class="mr-2" />
-                <strong class="mr-2">{{ String.fromCharCode(65 + idx) }}.</strong>
+                <b-icon :icon="optionThemes[idx % 4].icon" class="mr-3" />
                 <span>{{ opt }}</span>
               </div>
             </div>
@@ -694,6 +703,13 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   font-size: 0.95rem;
+}
+
+.chip-avatar-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .player-pop-enter-active {
