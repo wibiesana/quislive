@@ -1,0 +1,9 @@
+{
+  "appId": "com.quislive.app",
+  "appName": "QuisLive",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}

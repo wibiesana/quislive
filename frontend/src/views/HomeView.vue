@@ -101,10 +101,14 @@ async function joinQuiz() {
 
   loading.value = true
   try {
-    const res = await padi.post('/api/fn/quiz_join', {
-      code: cleanCode,
-      nickname: cleanNick,
-    })
+    const res = await padi.post(
+      '/api/fn/quiz_join',
+      {
+        code: cleanCode,
+        nickname: cleanNick,
+      },
+      { signal: AbortSignal.timeout(10000) }
+    )
     const payload = unwrapItem(res)
     const { participant, quiz } = payload
 
